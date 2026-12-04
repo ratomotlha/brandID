@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Growth Currency — App Walkthrough</title>
+<style>
+  :root{
+    --ink:#121212; --char:#2e2e2e; --grey:#7a7a7a; --mgrey:#9a9a9a;
+    --lgrey:#c6c6c6; --rule:#e4e4e4; --tint:#f4f4f4; --paper:#FAFAF8;
+    --brz:#A8823C; --brzl:#C9A86A; --unearned:#dcdcd8; --signal:#C4553A;
+    --f:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:var(--f);background:#e8e8e6;color:var(--char);min-height:100vh;padding:32px 20px}
+
+  .wrap{max-width:1180px;margin:0 auto}
+  .pagehead{margin-bottom:26px}
+  .pagehead .eyebrow{font-size:10px;letter-spacing:4px;font-weight:700;color:var(--grey)}
+  .pagehead h1{font-size:26px;font-weight:700;letter-spacing:-.3px;margin-top:8px;color:var(--ink)}
+  .pagehead p{font-size:13.5px;color:var(--grey);margin-top:8px;max-width:640px;line-height:1.6}
+
+  .stage{display:flex;gap:36px;align-items:flex-start;flex-wrap:wrap}
+
+  /* ---------- device ---------- */
+  .device{width:392px;flex:0 0 392px;background:var(--ink);border-radius:46px;padding:11px;
+    box-shadow:0 24px 60px rgba(0,0,0,.26)}
+  .screen{background:var(--paper);border-radius:36px;overflow:hidden;height:806px;
+    display:flex;flex-direction:column;position:relative}
+  .statusbar{height:32px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 22px;font-size:11px;font-weight:600;color:var(--ink);flex:0 0 auto}
+
+  .apphead{padding:6px 20px 12px;border-bottom:1px solid var(--rule);flex:0 0 auto;
+    display:flex;align-items:center;justify-content:space-between}
+  .apphead .brand{display:flex;align-items:center;gap:8px}
+  .apphead .brand svg{display:block}
+  .apphead .brand span{font-size:8.5px;letter-spacing:2.6px;font-weight:700;color:var(--ink)}
+  .rings{margin:18px 0;line-height:0}
+  .rings.tight{margin:12px 0}
+  .samplab{display:flex;justify-content:space-between;font-size:8.5px;letter-spacing:1.6px;
+    font-weight:700;color:var(--mgrey);margin-top:7px}
+  .apphead .who{font-size:11px;color:var(--ink);font-weight:600}
+
+  .body{flex:1 1 auto;overflow-y:auto;padding:18px 20px 24px}
+  .body::-webkit-scrollbar{width:0}
+
+  .tabs{flex:0 0 auto;border-top:1px solid var(--rule);display:flex;background:var(--paper)}
+  .tab{flex:1;padding:11px 2px 14px;text-align:center;cursor:pointer;border:0;background:none;font-family:var(--f)}
+  .tab .ic{font-size:15px;line-height:1;color:var(--lgrey)}
+  .tab .lb{font-size:8.5px;letter-spacing:.6px;margin-top:5px;color:var(--lgrey);font-weight:600}
+  .tab.on .ic,.tab.on .lb{color:var(--ink)}
+
+  /* ---------- shared ui ---------- */
+  .eyeb{font-size:8.5px;letter-spacing:2.6px;font-weight:700;color:var(--grey);margin-bottom:9px}
+  h2.s{font-size:20px;font-weight:700;letter-spacing:-.2px;color:var(--ink);line-height:1.2}
+  h3.s{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:7px}
+  p.s{font-size:12.5px;line-height:1.6;color:var(--char)}
+  .muted{color:var(--grey)}
+  .sec{margin-top:22px}
+  .hr{height:1px;background:var(--rule);margin:18px 0}
+
+  .card{background:var(--tint);border-radius:12px;padding:15px 16px;margin-bottom:10px}
+  .card.brz{background:#F6EFE2}
+  .card.dark{background:var(--ink);color:#fff}
+  .card.dark .muted{color:var(--mgrey)}
+  .card.bd{background:none;border:1px solid var(--rule)}
+
+  .score{display:flex;align-items:flex-end;gap:9px}
+  .score .n{font-size:52px;font-weight:700;letter-spacing:-2px;line-height:.9;color:var(--ink)}
+  .score .of{font-size:13px;color:var(--grey);padding-bottom:5px}
+
+  .bar{height:5px;background:#dcdcdc;border-radius:3px;overflow:hidden;position:relative}
+  .bar i{display:block;height:100%;background:var(--ink);border-radius:3px}
+  .bar i.brz{background:var(--brz)}
+  .bar .peer{position:absolute;top:-3px;width:1.5px;height:11px;background:var(--signal)}
+
+  .dim{margin-bottom:14px;cursor:pointer}
+  .dim .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .dim .nm{font-size:11.5px;font-weight:700;color:var(--ink);letter-spacing:.2px}
+  .dim .vl{font-size:11.5px;font-weight:700;color:var(--ink)}
+  .dim .vl.low{color:var(--signal)}
+  .dim .sub{font-size:10px;color:var(--grey);margin-top:5px}
+
+  .pill{display:inline-block;font-size:8.5px;letter-spacing:1.4px;font-weight:700;
+    padding:4px 8px;border-radius:20px;text-transform:uppercase}
+  .pill.ok{background:var(--ink);color:#fff}
+  .pill.brz{background:var(--brz);color:#fff}
+  .pill.pend{background:#e0e0e0;color:var(--char)}
+  .pill.exp{background:var(--signal);color:#fff}
+  .pill.none{background:none;border:1px solid var(--lgrey);color:var(--grey)}
+
+  .row{display:flex;justify-content:space-between;align-items:center;
+    padding:12px 0;border-bottom:1px solid var(--rule)}
+  .row:last-child{border-bottom:0}
+  .row .l .t{font-size:12.5px;font-weight:600;color:var(--ink)}
+  .row .l .d{font-size:10.5px;color:var(--grey);margin-top:3px}
+
+  .btn{display:block;width:100%;padding:14px;border:0;border-radius:10px;background:var(--ink);
+    color:#fff;font-size:12.5px;font-weight:700;letter-spacing:1.6px;cursor:pointer;font-family:var(--f);
+    text-transform:uppercase;margin-top:14px}
+  .btn.alt{background:none;border:1px solid var(--ink);color:var(--ink)}
+
+  .opt{width:100%;text-align:left;padding:14px 15px;border:1px solid var(--rule);border-radius:10px;
+    background:var(--paper);font-size:12.5px;color:var(--char);cursor:pointer;margin-bottom:9px;font-family:var(--f)}
+  .opt:hover{border-color:var(--ink);background:var(--tint)}
+
+  .prog{height:2px;background:var(--rule);margin-bottom:22px}
+  .prog i{display:block;height:100%;background:var(--ink);transition:width .3s}
+
+  .credit{display:flex;gap:18px;margin-top:4px}
+  .credit div .k{font-size:8.5px;letter-spacing:2px;font-weight:700;color:var(--mgrey)}
+  .credit div .v{font-size:22px;font-weight:700;margin-top:4px}
+
+  .rung{border:1px solid var(--rule);border-radius:12px;padding:14px 15px;margin-bottom:10px}
+  .rung.here{border-color:var(--brz);border-width:1.5px}
+  .rung.locked{opacity:.55}
+  .rung .rt{display:flex;justify-content:space-between;align-items:center}
+  .rung .rn{font-size:13px;font-weight:700;color:var(--ink);letter-spacing:.3px}
+  .rung .rd{font-size:10.5px;color:var(--grey);line-height:1.5;margin-top:7px}
+  .rung .req{font-size:10.5px;color:var(--ink);margin-top:9px;padding-top:9px;border-top:1px solid var(--rule)}
+
+  .ins{border-left:2px solid var(--ink);padding-left:13px;margin-bottom:16px}
+  .ins .h{font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.45}
+  .ins .b{font-size:11px;color:var(--grey);margin-top:5px;line-height:1.55}
+
+  /* ---------- notes ---------- */
+  .notes{flex:1 1 320px;min-width:300px;background:var(--paper);border-radius:14px;padding:26px 28px}
+  .notes .eyebrow{font-size:9px;letter-spacing:3.4px;font-weight:700;color:var(--grey)}
+  .notes h4{font-size:18px;font-weight:700;color:var(--ink);margin:9px 0 14px;letter-spacing:-.2px}
+  .notes p{font-size:12.5px;line-height:1.68;color:var(--char);margin-bottom:11px}
+  .notes strong{color:var(--ink)}
+  .notes ul{margin:0 0 12px 16px}
+  .notes li{font-size:12.5px;line-height:1.6;margin-bottom:7px}
+  .notes .flag{background:var(--tint);border-radius:10px;padding:14px 15px;margin-top:14px}
+  .notes .flag .ft{font-size:8.5px;letter-spacing:2.4px;font-weight:700;color:var(--grey);margin-bottom:7px}
+  .notes .flag p{font-size:12px;margin:0;line-height:1.6}
+
+  .jump{margin-top:20px;display:flex;flex-wrap:wrap;gap:7px}
+  .jump button{font-size:10px;letter-spacing:.8px;font-weight:600;padding:7px 11px;border:1px solid var(--lgrey);
+    border-radius:20px;background:none;cursor:pointer;color:var(--grey);font-family:var(--f)}
+  .jump button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  .foot{margin-top:30px;font-size:9px;letter-spacing:2.6px;color:#a8a8a8;font-weight:600}
+
+  body{background:#0a0a0a;padding:0;overflow:hidden;height:100vh;
+       display:flex;align-items:center;justify-content:center}
+  .stage{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;background:#0f0f0f;
+         position:relative;overflow:hidden;display:flex;align-items:center;
+         gap:5%;padding:0 7%}
+  .hide{position:absolute;left:-9999px;top:-9999px}
+
+  .phonewrap{flex:0 0 auto;position:relative;height:88%;aspect-ratio:392/828}
+  .device{width:100%;height:100%;border-radius:5.2%;padding:1.4%;
+          box-shadow:0 3vh 7vh rgba(0,0,0,.6)}
+  .screen{height:100%;border-radius:4.4%}
+  .body{transition:none}
+
+  .tap{position:absolute;width:5.2vh;height:5.2vh;border-radius:50%;
+       border:.28vh solid var(--brz);opacity:0;pointer-events:none;z-index:20;
+       transform:translate(-50%,-50%) scale(.35)}
+  .tap.go{animation:tapa 1.05s cubic-bezier(.2,.8,.2,1)}
+  @keyframes tapa{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}
+    22%{opacity:1;transform:translate(-50%,-50%) scale(.72)}
+    100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
+  .tapdot{position:absolute;width:1.5vh;height:1.5vh;border-radius:50%;
+       background:var(--brz);opacity:0;pointer-events:none;z-index:21;
+       transform:translate(-50%,-50%)}
+  .tapdot.go{animation:dota 1.05s ease}
+  @keyframes dota{0%,100%{opacity:0}20%,55%{opacity:.95}}
+
+  .panel{flex:1 1 auto;color:#fff;max-width:44%}
+  .panel .brandline{display:flex;align-items:center;gap:1.4vh;margin-bottom:5vh}
+  .panel .brandline span{font-size:1.15vh;letter-spacing:.44em;font-weight:700;color:#7a7a76}
+  .panel .step{font-size:1.15vh;letter-spacing:.4em;font-weight:700;color:var(--brz);margin-bottom:2.4vh}
+  .panel h2{font-size:4vh;font-weight:700;line-height:1.14;letter-spacing:-.015em;color:#fff}
+  .panel p{font-size:1.95vh;line-height:1.68;color:#8a8a86;margin-top:2.6vh}
+  .panel .fade{opacity:0;transform:translateY(1.6vh);
+       animation:pin .7s cubic-bezier(.2,.8,.2,1) forwards}
+  @keyframes pin{to{opacity:1;transform:none}}
+
+  .prog{position:absolute;left:0;top:0;height:.32vh;background:var(--brz);width:0;z-index:30}
+  .ui{position:absolute;bottom:2vh;left:0;right:0;display:flex;justify-content:center;
+      gap:1.2vh;z-index:30;opacity:.3;transition:opacity .3s}
+  .stage:hover .ui{opacity:1}
+  .ui button{background:none;border:.1vh solid #45453f;color:#c6c6c2;border-radius:2vh;
+    padding:.65vh 1.5vh;font-size:1.2vh;letter-spacing:.14em;font-weight:700;
+    cursor:pointer;font-family:var(--f);text-transform:uppercase}
+  .ui button:hover{border-color:var(--brz);color:var(--brzl)}
+  .count{position:absolute;top:2.4vh;right:3vh;font-size:1.15vh;letter-spacing:.3em;
+         color:#45453f;font-weight:700;z-index:30}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="prog" id="prog"></div>
+  <div class="count" id="count"></div>
+
+  <div class="phonewrap" id="phonewrap">
+    <div class="device">
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span>&#9602;&#9604;&#9606; &nbsp;100%</span></div>
+        <div class="apphead">
+          <div class="brand" id="brand"></div>
+          <div class="who" id="who">Thato M.</div>
+        </div>
+        <div class="body" id="body"></div>
+        <div class="tabs" id="tabs"></div>
+      </div>
+    </div>
+    <div class="tap" id="tapring"></div>
+    <div class="tapdot" id="tapdot"></div>
+  </div>
+
+  <div class="panel">
+    <div class="brandline">
+      <svg width="26" height="26" viewBox="6 18 180 162" fill="none">
+        <ellipse cx="84" cy="112" rx="26" ry="23" stroke="#fff" stroke-width="5"/>
+        <ellipse cx="89" cy="104" rx="52" ry="45" stroke="#fff" stroke-width="4"/>
+        <ellipse cx="95" cy="98" rx="78" ry="70" stroke="#C9A86A" stroke-width="7"/>
+        <circle cx="80" cy="118" r="6.5" fill="#C9A86A"/>
+      </svg>
+      <span>GROWTH CURRENCY</span>
+    </div>
+    <div class="step" id="pstep"></div>
+    <h2 id="phead"></h2>
+    <p id="pbody"></p>
+  </div>
+
+  <div class="ui">
+    <button onclick="prv()">Prev</button>
+    <button onclick="tgl()" id="pp">Pause</button>
+    <button onclick="nxt()">Next</button>
+    <button onclick="rst()">Restart</button>
+  </div>
+
+  <div class="hide">
+    <div id="nTitle"></div><div id="nBody"></div><div id="jump"></div>
+  </div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ demo data */
+const M = {
+  name:"Thato Mokoena",
+  business:"Mokoena Electrical & Projects",
+  tier:"Coffee Culture",
+  score:65,
+  credits:1240,
+  nextTier:{name:"Business Brunch", credits:2000, score:70},
+  dims:[
+    {k:"founder", n:"THE FOUNDER",        v:78, peer:61, w:"25%", note:"Strong initiative and clear growth intent. Your best dimension."},
+    {k:"mgmt",    n:"MANAGEMENT & OPS",   v:54, peer:58, w:"15%", note:"No formal targets set. Nothing is measured weekly."},
+    {k:"product", n:"PRODUCT",            v:71, peer:63, w:"15%", note:"Clear offer. Pricing is costed, not guessed."},
+    {k:"market",  n:"MARKET & DEMAND",    v:48, peer:59, w:"15%", note:"71% of revenue from one client. This is your biggest risk."},
+    {k:"finance", n:"FINANCIAL CAPACITY", v:43, peer:52, w:"10%", note:"No cash flow forecast. Management accounts 7 months old."},
+    {k:"network", n:"NETWORK & SUPPORT",  v:66, peer:44, w:"10%", note:"Good peer activity. No mentor in place yet."},
+    {k:"pos",     n:"POSITIONING",        v:82, peer:57, w:"10%", note:"Compliance strong. Two items need attention."}
+  ],
+  actions:[
+    {t:"Cash Flow Under Pressure", d:"Module · Financial Capacity · 20 min", c:120},
+    {t:"Load your management accounts", d:"Founder Vault · Financial Capacity", c:200},
+    {t:"Bottleneck Breaker — October", d:"Prompt · The Founder · 8 min", c:80},
+    {t:"Set three quarterly targets", d:"Module · Management & Ops · 15 min", c:100}
+  ],
+  docs:[
+    {t:"CIPC registration",            d:"Verified 4 Mar 2026",       s:"ok",   l:"Verified"},
+    {t:"SARS tax compliance status",   d:"Expires 14 Nov 2026",       s:"ok",   l:"Verified"},
+    {t:"B-BBEE affidavit",             d:"Verified 12 Apr 2026",      s:"ok",   l:"Verified"},
+    {t:"CSD registration",             d:"Verified 2 Feb 2026",       s:"ok",   l:"Verified"},
+    {t:"COIDA letter of good standing",d:"Submitted 28 Aug — with us",s:"pend", l:"Pending"},
+    {t:"Public liability insurance",   d:"Lapsed 31 Jul 2026",        s:"exp",  l:"Expired"},
+    {t:"Management accounts",          d:"Not yet loaded",            s:"none", l:"To do"}
+  ],
+  insights:[
+    {h:"Businesses like yours with a 12-week cash flow forecast reach procurement-ready status 2.4× faster.",
+     b:"Based on 1,180 members in construction and engineering. You do not have a forecast in place."},
+    {h:"Your client concentration is 71%. The median for your sector and province is 38%.",
+     b:"One client leaving would remove two thirds of your revenue. Members who moved below 50% grew revenue 1.7× faster over 18 months."},
+    {h:"You are in the top 18% of your sector on founder initiative — and the bottom 31% on financial capacity.",
+     b:"That combination is common and fixable. The work you are avoiding is the work that unlocks the next room."},
+    {h:"Members in Phokeng and Rustenburg who set quarterly targets were 2.1× more likely to reach Business Brunch.",
+     b:"You have not set targets. It takes 15 minutes and earns 100 credits."}
+  ]
+};
+
+/* ------------------------------------------------------------------ brand assets */
+const RG_FULL=[[14,12.5,81,116,3,0],[22,19,82.5,114,1.8,0],[38,33.5,85,110,5.5,0],
+               [48,43,87,107,2,0],[66,58,91,102,3.5,0],[82,74,95,98,4.5,1]];
+const RG_SM=[[26,23,84,112,5,0],[52,45,89,104,4,0],[78,70,95,98,7,1]];
+const CORE=[80,118,5], CORE_SM=[80,118,6.5];
+
+function ringMark(px, small, onDark){
+  const R = small ? RG_SM : RG_FULL, C = small ? CORE_SM : CORE;
+  const ink = onDark ? "#fff" : "var(--ink)";
+  const brz = onDark ? "var(--brzl)" : "var(--brz)";
+  const e = R.map(r=>`<ellipse cx="${r[2]}" cy="${r[3]}" rx="${r[0]}" ry="${r[1]}" fill="none" stroke="${r[5]?brz:ink}" stroke-width="${r[4]}"/>`).join("");
+  return `<svg width="${px}" height="${px}" viewBox="6 18 180 162">${e}<circle cx="${C[0]}" cy="${C[1]}" r="${C[2]}" fill="${brz}"/></svg>`;
+}
+
+const SW=[2.5,1.5,3.5,2,1.5,4,2,2.5,1.5,3,2,4.5,1.5,2,3,2,1.5,4,2.5,1.5,3,2,4.5,1.5,2.5,3,1.5,2,4.5,2,1.5,3,2.5,1.5,4,2,3,1.5,2.5,4];
+const SG=[9,6,13,7,6,15,9,8,7,10,13,16,7,8,10,7,6,14,10,8,10,7,15,7,8,9,6,7,15,8,6,9,9,7,14,8,9,6,7,13];
+
+function coreSample(h, pct, onDark){
+  const W = 300, total = SG.reduce((a,b)=>a+b,0), k = (W-8)/total;
+  let x = 4; const xs = [];
+  for(let i=0;i<SW.length;i++){ xs.push(x); x += SG[i]*k; }
+  const cut = pct==null ? -1 : xs.findIndex(p => p/W*100 > pct);
+  const ink = onDark ? "#fff" : "var(--ink)";
+  const off = onDark ? "#3a3a36" : "var(--unearned)";
+  const brz = onDark ? "var(--brzl)" : "var(--brz)";
+  const ln = xs.map((p,i)=>{
+    let c = ink;
+    if(cut > -1){ c = i < cut-1 ? ink : (i === cut-1 ? brz : off); }
+    const w = i === cut-1 ? Math.max(SW[i],4.5) : SW[i];
+    return `<line x1="${p.toFixed(1)}" y1="0" x2="${p.toFixed(1)}" y2="${h}" stroke="${c}" stroke-width="${w}"/>`;
+  }).join("");
+  return `<svg width="100%" height="${h}" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none">${ln}</svg>`;
+}
+
+const ringDiv = (t) => `<div class="rings${t?" tight":""}">${coreSample(14,null,false)}</div>`;
+
+/* ------------------------------------------------------------------ helpers */
+const $ = s => document.querySelector(s);
+const bar = (v,p) => `<div class="bar"><i style="width:${v}%"></i>${p!==undefined?`<span class="peer" style="left:${p}%"></span>`:""}</div>`;
+
+/* ------------------------------------------------------------------ screens */
+const SCREENS = {
+
+welcome:{tab:null, title:"Entry and sign-up",
+  note:`<p>The public front door. Two routes in: register for a <strong>free masterclass</strong>, or start the diagnostic.</p>
+        <p>The masterclass route is the main acquisition path and must work on a cheap Android phone over a weak connection.</p>
+        <p><strong>A third route:</strong> direct application to any tier. An established business should not have to spend a year in Coffee Culture to reach a room it is ready for today.</p>
+        <div class="flag"><div class="ft">BUILD NOTE</div><p>Referral codes in the URL must attach to this person permanently — a referral that converts eight months later still credits the right member.</p></div>`,
+  html:`<div style="padding-top:26px">
+    <div style="margin-bottom:22px">${ringMark(72,false,false)}</div>
+    <div class="eyeb">GROWTH CURRENCY</div>
+    <h2 class="s" style="font-size:28px;line-height:1.15">Your readiness<br>is your currency.</h2>
+    <p class="s muted" style="margin-top:16px">South African businesses earn their way into rooms of access: procurement, capital and partnership.</p>
+    ${ringDiv()}
+    <p class="s" style="font-size:11.5px"><strong>Start free.</strong> Two masterclasses a session, open to anyone. No membership needed.</p>
+    <button class="btn" onclick="go('diag')">Start the diagnostic</button>
+    <button class="btn alt" onclick="go('diag')">Register for a masterclass</button>
+    <div class="hr"></div>
+    <p class="s" style="font-size:11.5px"><strong>Already established?</strong> You do not have to start at the bottom. Apply directly to the tier you are ready for.</p>
+    <button class="btn alt" onclick="go('apply')">Apply directly to a tier</button>
+    <p class="s muted" style="font-size:10.5px;margin-top:18px;text-align:center">Already a member? Sign in</p>
+  </div>`},
+
+diag:{tab:null, title:"The Capacity Diagnostic",
+  note:`<p>Short intake for routing, then a fuller assessment across the seven dimensions completed over the first weeks — each section earning credits.</p>
+        <p>This must <strong>give before it takes</strong>. A founder should finish thinking <em>that was useful</em> before paying anything.</p>
+        <ul><li>One question per screen, progress always visible</li><li>Resumable — never lose answers</li><li>Banded answers, not free text</li></ul>
+        <div class="flag"><div class="ft">WHY BANDED ANSWERS</div><p>Every answer is a comparable data point. Free text is worthless for benchmarking, and you cannot re-ask 3,000 members later.</p></div>`,
+  html:`<div class="prog"><i style="width:60%"></i></div>
+    <div class="eyeb">QUESTION 3 OF 5</div>
+    <h2 class="s">What is the single biggest thing holding your business back right now?</h2>
+    <p class="s muted" style="margin:12px 0 20px">Pick the one that costs you most. You can change this later.</p>
+    <button class="opt" onclick="go('dash')">Not enough customers or work coming in</button>
+    <button class="opt" onclick="go('dash')">Cash flow — the work is there, the money is late</button>
+    <button class="opt" onclick="go('dash')">I cannot access bigger contracts or tenders</button>
+    <button class="opt" onclick="go('dash')">Capacity — I cannot deliver more than I do now</button>
+    <button class="opt" onclick="go('dash')">Skills and people</button>
+    <button class="opt" onclick="go('dash')">Funding to grow</button>`},
+
+dash:{tab:"home", title:"The dashboard",
+  note:`<p>The most important screen in the product. When a member logs in they see where they stand and what to do next — nothing else.</p>
+        <ul><li>Composite score, and the dimension dragging it down</li><li>Credit balance</li><li>Exact distance to the next room</li><li>Next best actions, each with its credit value</li><li>Anything expiring</li></ul>
+        <p>The feeling we want: <strong>I can see where I stand and I know what to do next.</strong></p>
+        <div class="flag"><div class="ft">NEVER DO THIS</div><p>Never show all seven weak areas at once. Twenty items reads as failure. Three reads as a plan.</p></div>`,
+  html:`<div class="card dark">
+      <div class="eyeb" style="color:var(--mgrey)">READINESS SCORE</div>
+      <div class="score"><span class="n" style="color:#fff">${M.score}</span><span class="of">/ 100 · ${M.tier}</span></div>
+      <div style="margin-top:16px;line-height:0">${coreSample(30,M.score,true)}</div>
+      <div class="samplab"><span>WHERE YOU STARTED</span><span style="color:var(--brzl)">NOW</span></div>
+      <div class="credit">
+        <div><div class="k">CREDITS</div><div class="v">${M.credits.toLocaleString()}</div></div>
+        <div><div class="k">TO BUSINESS BRUNCH</div><div class="v">${M.nextTier.credits-M.credits}</div></div>
+        <div><div class="k">SCORE NEEDED</div><div class="v">+${M.nextTier.score-M.score}</div></div>
+      </div>
+    </div>
+
+    <div class="card" style="background:#ffe8e2">
+      <h3 class="s">Public liability insurance has lapsed</h3>
+      <p class="s" style="font-size:11.5px">This dropped your Positioning score by 6 points on 31 July and blocks three open procurement categories.</p>
+    </div>
+
+    <div class="sec">
+      <div class="eyeb">WHAT IS HOLDING YOU BACK</div>
+      <div class="card bd">
+        <h3 class="s">Financial Capacity — 43</h3>
+        <p class="s muted" style="font-size:11.5px">Your weakest dimension, and the one the next room cares about most. Two actions move it.</p>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="eyeb">NEXT BEST ACTIONS</div>
+      ${M.actions.slice(0,3).map(a=>`<div class="row"><div class="l"><div class="t">${a.t}</div><div class="d">${a.d}</div></div><div class="pill none">+${a.c}</div></div>`).join("")}
+      <button class="btn alt" onclick="go('work')">See all work</button>
+    </div>`},
+
+profile:{tab:"profile", title:"The readiness profile",
+  note:`<p>The score is <strong>not one number</strong>. Seven dimensions, each scored, each with the member's position against anonymised sector and province peers.</p>
+        <p>The orange marker is the peer median. That comparison is the daily reason to come back — it is the Insights pillar working.</p>
+        <ul><li>Composite exists for corporates and funders who need one figure</li><li>The member works with the profile</li><li>Weights shift by tier — founder capacity matters more early, financial capacity more later</li></ul>
+        <div class="flag"><div class="ft">EVIDENCE BASE</div><p>Dimension weights come from the Readiness Framework. Founder and Management carry most weight because they have the strongest causal evidence behind them.</p></div>`,
+  html:`<div class="eyeb">READINESS PROFILE</div>
+    <h2 class="s">${M.business}</h2>
+    <p class="s muted" style="margin:8px 0 6px;font-size:11.5px">Electrical contracting · Gauteng · 4 years trading · 6 employees</p>
+    ${ringDiv()}
+    <p class="s muted" style="font-size:10.5px;margin-bottom:18px">Black bar is you. <span style="color:var(--signal)">Orange</span> is the median for your sector and province.</p>
+    ${M.dims.map(d=>`<div class="dim" onclick="go('insights')">
+      <div class="top"><span class="nm">${d.n}</span><span class="vl${d.v<d.peer?" low":""}">${d.v}</span></div>
+      <div class="bar"><i class="${d.v>=d.peer?"brz":""}" style="width:${d.v}%"></i><span class="peer" style="left:${d.peer}%"></span></div>
+      <div class="sub">${d.note}</div>
+    </div>`).join("")}
+    ${ringDiv()}
+    <div class="row"><div class="l"><div class="t">Composite Readiness Score</div><div class="d">Weighted for Coffee Culture</div></div><div style="font-size:18px;font-weight:700">${M.score}</div></div>
+    <div class="card brz" style="margin-top:14px">
+      <p class="s" style="font-size:11.5px">Each ring on your record is a season of growth. <strong>The wide ones were good years.</strong> Nothing here can be edited — only earned.</p>
+    </div>`},
+
+work:{tab:"work", title:"Do the work",
+  note:`<p>The engagement engine — and the correction that matters most. This is <strong>not a compliance checklist</strong>.</p>
+        <p>Every module declares which dimension it develops. A weak founder score surfaces founder work, not paperwork.</p>
+        <div class="flag"><div class="ft">THE EVIDENCE</div><p>A randomised trial in Togo found psychology-based <em>personal initiative</em> training raised profits 30%, against a statistically insignificant 11% for conventional business training. Mindset and initiative modules are the core of the product, not an extra.</p></div>`,
+  html:`<div class="eyeb">DO THE WORK</div>
+    <h2 class="s">Matched to your profile</h2>
+    <p class="s muted" style="margin:8px 0 18px;font-size:11.5px">Chosen because Financial Capacity and Management are your weakest dimensions.</p>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="pill ok">FINANCIAL CAPACITY</div><div style="font-size:11px;font-weight:700">+120</div>
+      </div>
+      <h3 class="s" style="margin-top:11px">Cash Flow Under Pressure</h3>
+      <p class="s muted" style="font-size:11.5px">Build a 12-week forecast for your actual business. 20 minutes. You leave with the forecast, not notes about forecasting.</p>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="pill ok">THE FOUNDER</div><div style="font-size:11px;font-weight:700">+80</div>
+      </div>
+      <h3 class="s" style="margin-top:11px">Bottleneck Breaker — October</h3>
+      <p class="s muted" style="font-size:11.5px">Isolate the one constraint costing you most this month, and commit to one action against it.</p>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="pill ok">MANAGEMENT & OPS</div><div style="font-size:11px;font-weight:700">+100</div>
+      </div>
+      <h3 class="s" style="margin-top:11px">Set three quarterly targets</h3>
+      <p class="s muted" style="font-size:11.5px">Members who set quarterly targets were 2.1× more likely to reach Business Brunch.</p>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="pill ok">MARKET & DEMAND</div><div style="font-size:11px;font-weight:700">+150</div>
+      </div>
+      <h3 class="s" style="margin-top:11px">Reducing client concentration</h3>
+      <p class="s muted" style="font-size:11.5px">71% of your revenue sits with one client. A decision simulation on how to change that without losing them.</p>
+    </div>
+
+    <div class="card bd">
+      <div class="pill none" style="border-color:var(--lgrey)">MASTERCLASS · TUESDAY</div>
+      <h3 class="s" style="margin-top:11px">Pricing for subcontract work</h3>
+      <p class="s muted" style="font-size:11.5px">Live, 18:00. Free for members. Attendance earns 60 credits.</p>
+    </div>`},
+
+vault:{tab:"vault", title:"The Founder Vault",
+  note:`<p>Credentials with tracked status and monitored expiry. This sits inside <strong>Positioning</strong> — one dimension of seven, not the product.</p>
+        <ul><li>Every item shows what it is, why it matters, and how to get it</li><li>Four states: to do, pending, verified, expired</li><li>Credits award on <strong>verification</strong>, never on upload</li></ul>
+        <div class="flag"><div class="ft">NON-NEGOTIABLE</div><p>An expired credential must drop the score automatically on its expiry date — not when a staff member notices. Otherwise "verified" means nothing to the corporate relying on it.</p></div>`,
+  html:`<div class="eyeb">FOUNDER VAULT</div>
+    <h2 class="s">Your credentials</h2>
+    <p class="s muted" style="margin:8px 0 4px;font-size:11.5px">4 verified · 1 pending · 1 expired · 1 outstanding</p>
+    ${ringDiv(true)}
+    ${M.docs.map(d=>`<div class="row"><div class="l"><div class="t">${d.t}</div><div class="d">${d.d}</div></div><div class="pill ${d.s}">${d.l}</div></div>`).join("")}
+    <div class="card" style="margin-top:18px">
+      <h3 class="s">Management accounts</h3>
+      <p class="s muted" style="font-size:11.5px">Worth 200 credits and 9 points on Financial Capacity. We have a template, a checklist, and three vetted accountants in Rustenburg who do this for members at a set rate.</p>
+      <button class="btn" onclick="go('dash')">Start this</button>
+    </div>`},
+
+ladder:{tab:"ladder", title:"The ladder",
+  note:`<p>Always reachable. A member must always be able to see the room above them, their exact distance from it, and what closes the gap.</p>
+        <p><strong>The rule the code must enforce:</strong> paying money grants access to a tier you have qualified for. It never adds credits, raises a score, or skips a requirement.</p>
+        <div class="flag"><div class="ft">WHY THIS MATTERS COMMERCIALLY</div><p>If a corporate sponsor could influence a member's score, the verified pipeline would be worth nothing to the next corporate. The integrity is the asset.</p></div>
+        <p style="margin-top:12px">Every tier shows <strong>two routes in</strong>. Route A is progression. Route B is direct application, assessed against the identical bar.</p>`,
+  html:`<div class="eyeb">THE LADDER</div>
+    <h2 class="s">Three rooms.<br>One journey.</h2>
+    <p class="s muted" style="margin:10px 0 18px;font-size:11.5px">Anyone can enter. Advancement is earned, never bought.</p>
+
+    <div class="rung here">
+      <div class="rt"><span class="rn">COFFEE CULTURE</span><span class="pill ok">You are here</span></div>
+      <div class="rd">Build readiness across all seven dimensions. Modules, peer network, insights, the Vault. Free entry to every live experience.</div>
+      <div class="req">R250 / month · Member since March 2026</div>
+    </div>
+
+    <div class="rung">
+      <div class="rt"><span class="rn">BUSINESS BRUNCH</span><span class="pill pend">760 credits away</span></div>
+      <div class="rd">Strategic consulting, the verified member database, and businesses who do business with each other — members supply one another, form consortiums to bid for work none could win alone, and meet corporate buyers.</div>
+      <div class="req"><strong>Route A — your route.</strong> 2,000 credits (you have 1,240) · Score 70 (you have 65) · Insurance reinstated · Management accounts loaded</div>
+      <div class="req"><strong>Route B — direct entry.</strong> For businesses applying from outside. Identical score and credential bar. Credits waived, full verification required.</div>
+    </div>
+
+    <div class="rung locked">
+      <div class="rt"><span class="rn">INVESTORS TABLE</span><span class="pill none">Locked</span></div>
+      <div class="rd">A twelve-week investment-readiness cohort ending in a live pitch to a curated investor panel.</div>
+      <div class="req"><strong>Route A.</strong> Business Brunch graduate · 24 months trading · Documented traction · Panel selection</div>
+      <div class="req"><strong>Route B — direct entry.</strong> Open by application, subject to full due diligence and panel selection. 30 to 45 days.</div>
+    </div>
+
+    <div class="card dark" style="margin-top:6px">
+      <div class="eyeb" style="color:var(--mgrey)">CREDITS TOWARD BUSINESS BRUNCH</div>
+      <div style="margin-top:12px;line-height:0">${coreSample(26,Math.round(M.credits/M.nextTier.credits*100),true)}</div>
+      <div class="samplab"><span>1,240 EARNED</span><span>2,000 NEEDED</span></div>
+    </div>
+    <div class="card" style="margin-top:6px">
+      <p class="s" style="font-size:11.5px"><strong>Closest route to Business Brunch:</strong> reinstate your insurance, load management accounts, and complete the two Financial Capacity modules. That is 520 credits and roughly 6 score points.</p>
+    </div>
+    <button class="btn alt" onclick="go('apply')">How direct entry works</button>`},
+
+apply:{tab:"ladder", title:"Direct application",
+  note:`<p>Three routes into every tier: <strong>progression</strong> from the tier below, <strong>direct</strong> application from outside, and <strong>sponsored</strong> placement by an institution.</p>
+        <p>Sponsored is a payment arrangement, not a qualification route. A sponsored business still enters through A or B.</p>
+        <p><strong>The bar is identical across routes.</strong> Direct entry is not buying advancement — it is proving you already have it.</p>
+        <ul><li>Credits are waived, replaced by an Equivalence Assessment</li><li>Verification is heavier, not lighter — we have no history with this business</li><li>The assessment fee is payable on assessment, not on entry, so it buys a decision and the decision can be no</li></ul>
+        <div class="flag"><div class="ft">THE RISK, NAMED</div><p>If direct entry is ever easier than progression, it becomes the paid shortcut and the pipeline stops being worth anything. Same bar, mandatory verification, and provisional members invisible to corporates.</p></div>`,
+  html:`<div class="eyeb">DIRECT APPLICATION</div>
+    <h2 class="s">Apply to the tier<br>you are ready for.</h2>
+    <p class="s muted" style="margin:12px 0 6px;font-size:11.5px">You do not have to start at the bottom. But the bar does not move.</p>
+    <div class="card dark" style="margin-top:14px;display:flex;gap:14px;align-items:center">
+      <div style="flex:0 0 auto">${ringMark(46,true,true)}</div>
+      <p class="s" style="font-size:12px;color:#fff;line-height:1.55;margin:0">Direct entry is not buying advancement.<br><strong>It is proving you already have it.</strong></p>
+    </div>
+
+    <div class="sec">
+      <div class="eyeb">CHOOSE A TIER</div>
+
+      <div class="rung">
+        <div class="rt"><span class="rn">COFFEE CULTURE</span><span class="pill ok">Open</span></div>
+        <div class="rd">Five-question diagnostic, automated decision in under a minute. No assessment fee.</div>
+        <div class="req">Qualifying revenue · SA registered · Founder or executive</div>
+      </div>
+
+      <div class="rung here">
+        <div class="rt"><span class="rn">BUSINESS BRUNCH</span><span class="pill pend">14–21 days</span></div>
+        <div class="rd">Full seven-dimension assessment, document submission, and verification against issuing authorities. Credits waived.</div>
+        <div class="req"><strong>You must evidence:</strong> the Business Brunch score threshold, no dimension below its floor, all credentials verified, minimum trading history, and delivery capacity at scale.</div>
+        <div class="req">Assessment fee applies · Payable on assessment, not on approval</div>
+      </div>
+
+      <div class="rung">
+        <div class="rt"><span class="rn">INVESTORS TABLE</span><span class="pill pend">30–45 days</span></div>
+        <div class="rd">Full due diligence. Six stages, each a gate. Ends with a panel interview.</div>
+        <div class="req"><strong>You must evidence:</strong> 24 months trading, verified revenue traction, management accounts or reviewed financials, full compliance, governance and credit checks, two client references, and a written cohort commitment.</div>
+        <div class="req">Panel selection is a human decision. Cohort composition matters.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="s">If you do not meet the bar</h3>
+      <p class="s muted" style="font-size:11.5px">You are routed to the tier that fits, with the specific gaps named and the actions that close them. <strong>Your completed assessment and verified credentials carry over</strong> — you start with a score and a credit balance, not from zero.</p>
+    </div>
+
+    <button class="btn" onclick="go('status')">Begin Business Brunch application</button>`},
+
+status:{tab:"ladder", title:"Application status",
+  note:`<p>A direct applicant waiting three weeks with no visibility will assume nothing is happening. The status lifecycle must be on screen at all times.</p>
+        <p><code>submitted → screening → documents → verification → review → decided</code></p>
+        <p><strong>Provisional membership is a first-class state.</strong> The applicant gets tier access immediately so momentum is not lost — but a provisional member is <strong>excluded from the verified pipeline and invisible to corporates</strong> until verification completes.</p>
+        <div class="flag"><div class="ft">ENFORCE AT THE DATA LAYER</div><p>Not by convention, and not in the UI. No provisional member should be reachable by a corporate query, regardless of what they have paid.</p></div>`,
+  html:`<div class="eyeb">APPLICATION · BUSINESS BRUNCH</div>
+    <h2 class="s">Verification in progress</h2>
+    <div style="display:flex;gap:8px;margin:14px 0 4px">
+      <span class="pill pend">Provisional member</span><span class="pill none">Day 9 of 21</span>
+    </div>
+
+    <div class="card" style="background:#fff4e8;margin-top:14px">
+      <p class="s" style="font-size:11.5px"><strong>You have full Business Brunch access now.</strong> Your profile will not appear in the verified pipeline, and corporates cannot see you, until verification completes.</p>
+    </div>
+
+    <div style="margin-top:16px;line-height:0">${coreSample(22,43,false)}</div>
+    <div class="samplab"><span>DAY 1</span><span style="color:var(--brz)">DAY 9</span><span>DAY 21</span></div>
+
+    <div class="sec">
+      <div class="eyeb">PROGRESS</div>
+      ${[
+        ["Eligibility screen","Passed 28 August · automated","ok","Done"],
+        ["Seven-dimension assessment","Completed 29 August · scored 73","ok","Done"],
+        ["Document submission","11 of 11 received","ok","Done"],
+        ["Verification","CIPC ✓ · SARS ✓ · CSD ✓ · B-BBEE with agency · COIDA pending","pend","In progress"],
+        ["Evidence review","Trading history and two client references","pend","Queued"],
+        ["Decision","Target 18 September","none","Awaiting"]
+      ].map(r=>`<div class="row"><div class="l"><div class="t">${r[0]}</div><div class="d">${r[1]}</div></div><div class="pill ${r[2]}">${r[3]}</div></div>`).join("")}
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3 class="s">Two items are holding you up</h3>
+      <p class="s muted" style="font-size:11.5px">Your B-BBEE certificate is with the verification agency, and your COIDA letter of good standing is outstanding. Both are outside our control, but we will chase them and keep this page current.</p>
+    </div>
+
+    <button class="btn alt" onclick="go('dash')">Go to my dashboard</button>`},
+
+insights:{tab:"home", title:"Insights",
+  note:`<p>The daily reason to open the app. Benchmarked intelligence about the member's own business against real, anonymised peers.</p>
+        <p>Every insight is drawn from the aggregate ecosystem data — so it gets better with every active member, and it cannot be replicated without an active platform.</p>
+        <div class="flag"><div class="ft">THE MOAT</div><p>Observed behaviour is free to collect, honest, and impossible to copy. A competitor can copy a questionnaire. They cannot copy two years of data on how South African businesses actually act.</p></div>`,
+  html:`<div class="eyeb">INSIGHTS</div>
+    <h2 class="s">What the data says about businesses like yours</h2>
+    <p class="s muted" style="margin:8px 0 20px;font-size:11.5px">Drawn from anonymised members in your sector and province.</p>
+    ${M.insights.map(i=>`<div class="ins"><div class="h">${i.h}</div><div class="b">${i.b}</div></div>`).join("")}
+    <button class="btn alt" onclick="go('work')">Work on my weakest dimension</button>`}
+};
+
+const TABS=[
+  {k:"home",  s:"dash",   ic:"◉", lb:"HOME"},
+  {k:"profile",s:"profile",ic:"◈", lb:"PROFILE"},
+  {k:"work",  s:"work",   ic:"◎", lb:"WORK"},
+  {k:"vault", s:"vault",  ic:"▣", lb:"VAULT"},
+  {k:"ladder",s:"ladder", ic:"▲", lb:"LADDER"}
+];
+
+const ORDER=["welcome","apply","status","diag","dash","profile","insights","work","vault","ladder"];
+const LABEL={welcome:"Entry",apply:"Direct entry",status:"App status",diag:"Diagnostic",
+             dash:"Dashboard",profile:"Profile",insights:"Insights",work:"Work",
+             vault:"Vault",ladder:"Ladder"};
+
+let cur="welcome";
+
+function go(k){
+  cur=k;
+  $("#brand").innerHTML = ringMark(22, true, false) + '<span>GROWTH CURRENCY</span>';
+  const s=SCREENS[k];
+  $("#body").innerHTML=s.html;
+  $("#body").scrollTop=0;
+  $("#nTitle").textContent=s.title;
+  $("#nBody").innerHTML=s.note;
+  $("#who").style.visibility = (k==="welcome"||k==="diag"||k==="apply") ? "hidden":"visible";
+  $("#tabs").innerHTML = (k==="welcome"||k==="diag"||k==="apply") ? "" :
+    TABS.map(t=>`<button class="tab ${s.tab===t.k?"on":""}" onclick="go('${t.s}')">
+      <div class="ic">${t.ic}</div><div class="lb">${t.lb}</div></button>`).join("");
+  $("#jump").innerHTML = ORDER.map(o=>`<button class="${o===k?"on":""}" onclick="go('${o}')">${LABEL[o]}</button>`).join("");
+}
+
+
+/* ---------------------------------------------------------------- demo timeline */
+const STEPS=[
+ {s:"welcome", t:"Arriving",
+  h:"Two ways in.",
+  p:"A free masterclass, or the diagnostic. And for an established business, direct application to the tier it is ready for.",
+  tap:[50,55], dur:6200},
+
+ {s:"diag", t:"The diagnostic",
+  h:"Five questions.<br>Under three minutes.",
+  p:"One question per screen, resumable, banded answers. It must give the founder something useful before it asks for anything.",
+  tap:[50,44], dur:6200},
+
+ {s:"dash", t:"The dashboard",
+  h:"Where you stand.<br>What to do next.",
+  p:"Readiness score as a core sample — every ring a season earned. Credit balance, distance to the next room, and three next actions. Never twenty.",
+  scroll:340, dur:8600},
+
+ {s:"profile", t:"The profile", tab:[30,96],
+  h:"Seven dimensions,<br>not one number.",
+  p:"The founder, management, product, market, finance, network, positioning. Bronze means above your sector median. Red means below.",
+  scroll:420, dur:9200},
+
+ {s:"insights", t:"Insights", tab:[30,96],
+  h:"Measured against<br>real peers.",
+  p:"Drawn from anonymised members in the same sector and province. This is the reason a member opens the app on a Tuesday.",
+  scroll:300, dur:8000},
+
+ {s:"work", t:"The work", tab:[50,96],
+  h:"Matched to your<br>weakest dimensions.",
+  p:"Not a compliance checklist. Mindset, pricing, cash flow, targets — each module declares the dimension it develops and the credits it earns.",
+  scroll:420, dur:8600},
+
+ {s:"vault", t:"The vault", tab:[70,96],
+  h:"Verified, and<br>tracked to expiry.",
+  p:"Four states: to do, pending, verified, expired. Credits award on verification, never on upload. An expiry drops the score automatically.",
+  scroll:300, dur:8000},
+
+ {s:"ladder", t:"The ladder", tab:[90,96],
+  h:"Three rooms.<br>Two routes into each.",
+  p:"Progression from below, or direct application against the identical bar. The member always sees the room above and the exact distance to it.",
+  scroll:480, dur:9200},
+
+ {s:"apply", t:"Direct entry",
+  h:"Not buying advancement.<br>Proving you have it.",
+  p:"An established business applies straight in. Credits waived, verification heavier. The bar does not move.",
+  tap:[50,86], scroll:360, dur:8600},
+
+ {s:"status", t:"Verification",
+  h:"Provisional access<br>while we verify.",
+  p:"Full tier access from day one, but invisible to corporates until verification completes. Visibility is what stops a serious applicant walking away.",
+  scroll:300, dur:8000},
+
+ {s:"dash", t:"And again", tab:[10,96],
+  h:"One loop,<br>run at the next altitude.",
+  p:"Diagnose, engage, earn, verify, unlock. The same six stages against harder problems each time. Show up, do the work, and you will move.",
+  dur:7600}
+];
+
+const $$=s=>document.querySelector(s);
+const bodyEl=()=>$$("#body");
+let i=0, playing=true, t0=0, acc=0, tmr=[];
+
+function clearTimers(){ tmr.forEach(clearTimeout); tmr=[]; }
+
+function tapAt(xp,yp){
+  const w=$$("#phonewrap"), r=$$("#tapring"), d=$$("#tapdot");
+  const bw=w.clientWidth, bh=w.clientHeight;
+  const x=bw*xp/100, y=bh*yp/100;
+  [r,d].forEach(e=>{ e.style.left=x+"px"; e.style.top=y+"px";
+    e.classList.remove("go"); void e.offsetWidth; e.classList.add("go"); });
+}
+
+function render(n){
+  const st=STEPS[n];
+  go(st.s);
+  bodyEl().scrollTop=0;
+
+  $$("#pstep").textContent = String(n+1).padStart(2,"0")+" · "+st.t;
+  $$("#phead").innerHTML = st.h;
+  $$("#pbody").innerHTML = st.p;
+  ["#pstep","#phead","#pbody"].forEach((k,j)=>{
+    const e=$$(k); e.classList.remove("fade"); void e.offsetWidth;
+    e.style.animationDelay=(j*0.12)+"s"; e.classList.add("fade");
+  });
+  $$("#count").textContent = (n+1)+" / "+STEPS.length;
+
+  clearTimers();
+  const pt = st.tab || st.tap;
+  if(pt) tmr.push(setTimeout(()=>tapAt(pt[0],pt[1]), 620));
+  if(st.scroll) tmr.push(setTimeout(()=>{
+    bodyEl().scrollTo({top:st.scroll,behavior:"smooth"});
+  }, 2400));
+
+  i=n; acc=0; t0=performance.now();
+}
+
+function frame(now){
+  if(playing){
+    const e=acc+(now-t0);
+    $$("#prog").style.width=Math.min(e/STEPS[i].dur*100,100)+"%";
+    if(e>=STEPS[i].dur) render((i+1)%STEPS.length);
+  }
+  requestAnimationFrame(frame);
+}
+
+function nxt(){ render((i+1)%STEPS.length); }
+function prv(){ render((i-1+STEPS.length)%STEPS.length); }
+function rst(){ render(0); if(!playing) tgl(); }
+function tgl(){
+  if(playing){ acc+=performance.now()-t0; playing=false; $$("#pp").textContent="Play"; }
+  else { t0=performance.now(); playing=true; $$("#pp").textContent="Pause"; }
+}
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"){e.preventDefault();tgl();}
+  if(e.code==="ArrowRight")nxt();
+  if(e.code==="ArrowLeft")prv();
+});
+
+render(0);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

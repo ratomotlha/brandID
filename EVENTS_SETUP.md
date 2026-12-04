@@ -1,0 +1,13 @@
+# Brand ID events setup
+
+Events management spreadsheet: https://docs.google.com/spreadsheets/d/1AGkYLZ2wcqLMNvH7rbMtz-MDD054lCIk49qdaoZSdJU/edit
+
+The spreadsheet is created, but the live website is NOT connected yet. Arena's connected-app access does not automatically grant the hosted website access to your Google account. The website must use its own deployed service. These steps need a Google account with edit access to the sheet:
+
+1. Open the spreadsheet and select **Extensions → Apps Script**. Replace the script contents with `integrations/BrandID_Events_AppsScript.gs` from this website folder. Save.
+2. Under **Deploy → New deployment**, choose **Web app**, execute as yourself, and set access to **Anyone**. Authorise access to the sheet and MailApp. Deploy and copy the resulting `https://script.google.com/macros/s/.../exec` URL. Access for anyone is needed because the website's server contacts this web app; it does NOT make the spreadsheet public. Keep the sheet private.
+3. Securely set the environment variable `EVENTS_SCRIPT_URL` on the Python website server to that web app URL, then restart `python3 server.py` on the same origin as the website. Static-only hosting needs an equivalent server-side proxy. Do not paste credentials into public site files.
+4. In the Events tab, create a row with a unique event ID, YES, title, date (YYYY-MM-DD), time (HH:MM SAST), description, speaker, a publicly accessible direct HTTPS image URL, numeric price in ZAR, numeric capacity, and a private Zoom URL. Set price to 0 for free. Mark Published NO to hide it. The example is unpublished.
+5. Test with a private test event and your own email before launch. A free booking records a confirmed row in Bookings and sends the private Zoom link using the Google account that deployed the script. If email fails, booking remains confirmed and the row is marked for manual follow-up. Test the entire flow and check Google Mail quota.
+
+Paid events show their price, but booking is deliberately disabled until a payment provider and verified payment flow are integrated. No payments are collected. Never publish the sheet itself: bookings contain personal information and Zoom links are private. Poster image URLs are public and must be viewable without login. This MVP requires production-grade bot/rate limiting, a privacy notice and appropriate security review before launch; Apps Script's publicly accessible endpoint can be targeted directly. Avoid high-capacity requirements without testing Apps Script quotas/concurrency. Confirm Zoom capacity and any data/privacy requirements before collecting real bookings.
